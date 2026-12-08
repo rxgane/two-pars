@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!-- Two pars: try any match. Copyright 2026 Ram Ganeshan. All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two pars: try any match</title>
+<meta name="author" content="Ram Ganeshan">
+<meta name="description" content="Pick a Twenty20 match and choose when rain stops play: who wins under the DLS par and under the roster-aware par?">
+<link rel="stylesheet" href="explorer.css">
+</head>
+<body>
+<div class="wrap">
+  <h1>Two pars: try any match</h1>
+  <p class="lede">Pick a Twenty20 match, then choose when the rain comes. The scoreboard shows who would have won
+    under the DLS par and under the roster-aware par.</p>
+
+  <section class="finder" aria-label="Find a match">
+    <div class="finder-row">
+      <input type="search" id="q" placeholder="Search a team, competition or year, e.g. India 2024 or Big Bash" autocomplete="off">
+      <span class="chips" role="group" aria-label="Men or women">
+        <button type="button" data-g="all" aria-pressed="true">All</button>
+        <button type="button" data-g="m" aria-pressed="false">Men</button>
+        <button type="button" data-g="f" aria-pressed="false">Women</button>
+      </span>
+    </div>
+    <div class="finder-row" style="margin-top:8px">
+      <label><input type="checkbox" id="dis"> Only matches where the two pars disagree</label>
+      <button type="button" class="btn" id="surprise">Surprise me</button>
+    </div>
+    <ul class="results" id="results"></ul>
+    <div class="count" id="count"></div>
+  </section>
+
+  <div id="match"><div class="loading">Loading matches…</div></div>
+
+  <div class="notes">
+    <p><b>DLS par:</b> the score the published DLS Standard Edition table requires at that point. Professional
+      matches use the Professional Edition, whose par can differ slightly.</p>
+    <p><b>Roster-aware par:</b> the score at which the chasing side would have been as likely to win as to lose
+      had play continued. It comes from a ball-by-ball model of the batters and bowlers still to come, fitted to
+      matches from earlier seasons.</p>
+    <p>Both pars are shown at the end of each over from the fifth, the earliest point at which a Twenty20 result is
+      possible, for 6,546 completed matches: men's and women's leagues in 2017–20 and 2024–26, and internationals
+      in 2024–26. The roster-aware par's value for women's cricket is not yet clear.</p>
+    <p>© 2026 Ram Ganeshan. Ball-by-ball data: <a href="https://cricsheet.org">Cricsheet</a>.</p>
+  </div>
+</div>
+<script src="explorer.js"></script>
+</body>
+</html>
