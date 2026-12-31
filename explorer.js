@@ -22,6 +22,9 @@
   const shortDate = (d) => `${+d.slice(8, 10)} ${MONTHS[+d.slice(5, 7) - 1].slice(0, 3)} ${d.slice(0, 4)}`;
   const pct = (p) => (p < 0.005 ? "under 1%" : p > 0.995 ? "over 99%" : `${Math.round(100 * p)}%`);
   const oversText = (legal) => (legal % 6 ? `${Math.floor(legal / 6)}.${legal % 6}` : `${legal / 6}`);
+  const framed = window.parent !== window;
+  const narrow = () => !!window.matchMedia && window.matchMedia("(max-width: 560px)").matches;   // the phone layout
+  if (framed) document.documentElement.classList.add("framed");
 
   function sv(tag, attrs, parent, text) {
     const e = document.createElementNS(NS, tag);
@@ -52,6 +55,7 @@
     renderList();
     const h = parseHash();
     const meta = S.byId.get(h.id);
+    if (meta) fold(false);
     open(meta || S.byId.get(DEFAULT.id), meta ? h.over : DEFAULT.over, false);
   };
 
@@ -130,18 +134,33 @@
       renderList();
     }));
     $("dis").addEventListener("change", (e) => { S.dis = e.target.checked; renderList(); });
-    $("surprise").addEventListener("click", () => {
+    const surprise = () => {
       let pool = filtered().filter((m) => m.dis);
       if (!pool.length) pool = S.all.filter((m) => m.dis);
       const m = pool[Math.floor(Math.random() * pool.length)];
       const overs = [];
       for (let i = 0; i < 15; i++) if (m.dis & (1 << i)) overs.push(i + 5);
       open(m, overs[Math.floor(Math.random() * overs.length)], true);
-    });
+    };
+    $("surprise").addEventListener("click", surprise);
+    $("surprise2").addEventListener("click", surprise);
+    $("another").addEventListener("click", () => fold(!$("finder").classList.contains("open")));
+  }
+
+  /* Once a match is picked, a phone folds the finder to one row (the style sheet decides by width), so the
+     result is on screen without scrolling. "Pick another match" opens the list again. */
+  function fold(showList) {
+    const b = $("another");
+    const inList = $("finderbody").contains(document.activeElement);
+    $("finder").classList.add("picked");
+    $("finder").classList.toggle("open", showList);
+    b.setAttribute("aria-expanded", String(showList));
+    b.textContent = showList ? "Hide the list" : "Pick another match";
+    if (inList && !showList && narrow()) b.focus({ preventScroll: true });   // the list just left the screen: keep the focus near it
   }
 
   /* ---------------------------------------------------------------- match */
-  function open(meta, over, scroll) {
+  function open(meta, over, picked) {
     if (!meta) return;
     S.pending = meta.id;
     withMatch(meta, (m) => {
@@ -155,20 +174,24 @@
         o = d.length ? d[0] : avail.includes(12) ? 12 : avail[Math.floor(avail.length / 2)];
       }
       S.stop = o;
+      if (picked) fold(false);
       buildView();
       markCurrent();
-      if (scroll) $("match").scrollIntoView({ behavior: "smooth", block: "start" });
+      if (picked) (narrow() ? $("finder") : $("match")).scrollIntoView({ behavior: "smooth", block: "start" });
     });
   }
 
   function buildView() {
     const m = S.m;
     const first = m.o[0][0], last = m.o[m.o.length - 1][0];
+    // The style sheet shows these in the order scores, verdicts, stop control; a phone puts the stop control second.
     $("match").innerHTML =
-      '<div id="sb"></div>' +
-      '<div class="stop"><label for="stop">Rain stops play after <span id="stopv"></span> overs</label>' +
-      `<input type="range" id="stop" min="${first}" max="${last}" step="1" value="${S.stop}"${first === last ? " disabled" : ""}>` +
-      '<div class="hint">Drag the slider, or click either chart. &#9670; marks the overs at which the two pars name different winners.</div></div>' +
+      '<div class="sb sb-top" id="sbtop"></div>' +
+      '<div class="stop"><div class="stop-in"><label for="stop">Rain stops play after <span id="stopv"></span> overs</label>' +
+      `<input type="range" id="stop" min="${first}" max="${last}" step="1" value="${S.stop}"${first === last ? " disabled" : ""}></div></div>` +
+      '<div class="sb sb-rest" id="sbrest"></div>' +
+      '<div class="hint">Drag the slider, or <span class="click">click</span><span class="tap">tap</span> either chart. ' +
+      '&#9670; marks the overs at which the two pars name different winners.</div>' +
       '<div class="chart" id="worm"><h2>Two pars, one chase</h2><p class="sub" id="wormsub"></p>' +
       `<div class="legend"><span><i style="background:${COL.ra}"></i>Roster-aware par</span>` +
       `<span><i style="background:${COL.dls}"></i>DLS par</span><span><i style="background:${COL.score}"></i>Score</span>` +
@@ -227,18 +250,19 @@
     const panel = (cls, lab, num, mar, ver, gl) =>
       `<div class="sb-par ${cls}"><div class="lab">${lab}</div><div class="body"><div class="num">${num}</div>` +
       `<div><div class="mar">${esc(mar)}</div><div class="ver">${esc(ver)}</div></div></div><div class="gl">${esc(gl)}</div></div>`;
-    $("sb").innerHTML = `<div class="sb">` +
+    $("sbtop").innerHTML =
       `<div class="sb-head">${head}</div>` +
       `<div class="sb-row"><span class="sb-team">${esc(meta.t1)}</span><span class="sb-score">${s1Score}</span><span class="sb-ov">${s1Overs}</span></div>` +
       `<div class="sb-row"><span class="sb-team">${esc(meta.t2)}</span><span class="sb-score">${runs}/${wk}</span><span class="sb-ov">${over} overs</span></div>` +
-      `<div class="sb-bat">${bat.join("&nbsp;&nbsp;·&nbsp;&nbsp;")}</div>` +
+      `<div class="sb-bat">${bat.join("&nbsp;&nbsp;·&nbsp;&nbsp;")}</div>`;
+    $("sbrest").innerHTML =
       `<div class="sb-banner">Suppose rain ended play after ${over} overs</div>` +
       `<div class="sb-pars">` +
       panel("dls", "DLS PAR", c.dlsInt, dlsMargin, dlsVerdict, `the score that keeps pace with ${meta.t1}`) +
       panel("ra", "ROSTER-AWARE PAR", c.raPar, raMargin, raVerdict, "the score that gives an even chance of winning") +
       `</div>` +
       `<div class="sb-foot">${esc(pos(meta.t2))} chance of winning had play continued: ${pct(pw)}</div>` +
-      `<div class="sb-what">What happened: ${esc(m.res)}</div></div>`;
+      `<div class="sb-what">What happened: ${esc(m.res)}</div>`;
   }
 
   /* ---------------------------------------------------------------- charts */
@@ -399,7 +423,7 @@
 
   let rt = null;
   window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawCharts, 150); });
-  if (window.parent !== window && "ResizeObserver" in window) {   // framed in another page: report the height
+  if (framed && "ResizeObserver" in window) {   // framed in another page: report the height
     new ResizeObserver(() => window.parent.postMessage(
       { twoParsHeight: Math.ceil(document.body.getBoundingClientRect().height) }, "*")).observe(document.body);
   }

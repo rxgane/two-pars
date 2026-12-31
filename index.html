@@ -7,7 +7,7 @@
 <title>Two pars: try any match</title>
 <meta name="author" content="Ram Ganeshan">
 <meta name="description" content="Pick a Twenty20 match and choose when rain stops play: who wins under the DLS par and under the roster-aware par?">
-<link rel="stylesheet" href="explorer.css">
+<link rel="stylesheet" href="explorer.css?v=2">
 </head>
 <body>
 <div class="wrap">
@@ -15,21 +15,28 @@
   <p class="lede">Pick a Twenty20 match, then choose when the rain comes. The scoreboard shows who would have won
     under the DLS par and under the roster-aware par.</p>
 
-  <section class="finder" aria-label="Find a match">
-    <div class="finder-row">
-      <input type="search" id="q" placeholder="Search a team, competition or year, e.g. India 2024 or Big Bash" autocomplete="off">
-      <span class="chips" role="group" aria-label="Men or women">
-        <button type="button" data-g="all" aria-pressed="true">All</button>
-        <button type="button" data-g="m" aria-pressed="false">Men</button>
-        <button type="button" data-g="f" aria-pressed="false">Women</button>
-      </span>
+  <section class="finder" id="finder" aria-label="Find a match">
+    <!-- On a phone the finder folds to this row once a match is picked. -->
+    <div class="finder-bar">
+      <button type="button" class="btn" id="another" aria-expanded="false" aria-controls="finderbody">Pick another match</button>
+      <button type="button" class="btn" id="surprise2">Surprise me</button>
     </div>
-    <div class="finder-row" style="margin-top:8px">
-      <label><input type="checkbox" id="dis"> Only matches where the two pars disagree</label>
-      <button type="button" class="btn" id="surprise">Surprise me</button>
+    <div class="finder-body" id="finderbody">
+      <div class="finder-row">
+        <input type="search" id="q" placeholder="Search a team, competition or year, e.g. India 2024 or Big Bash" autocomplete="off">
+        <span class="chips" role="group" aria-label="Men or women">
+          <button type="button" data-g="all" aria-pressed="true">All</button>
+          <button type="button" data-g="m" aria-pressed="false">Men</button>
+          <button type="button" data-g="f" aria-pressed="false">Women</button>
+        </span>
+      </div>
+      <div class="finder-row" style="margin-top:8px">
+        <label><input type="checkbox" id="dis"> Only matches where the two pars disagree</label>
+        <button type="button" class="btn" id="surprise">Surprise me</button>
+      </div>
+      <ul class="results" id="results"></ul>
+      <div class="count" id="count"></div>
     </div>
-    <ul class="results" id="results"></ul>
-    <div class="count" id="count"></div>
   </section>
 
   <div id="match"><div class="loading">Loading matches…</div></div>
@@ -46,6 +53,6 @@
     <p>© 2026 Ram Ganeshan. Ball-by-ball data: <a href="https://cricsheet.org">Cricsheet</a>.</p>
   </div>
 </div>
-<script src="explorer.js"></script>
+<script src="explorer.js?v=2"></script>
 </body>
 </html>

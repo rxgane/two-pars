@@ -8,5 +8,6 @@ Site: https://rxgane.github.io/two-pars/
 - **Roster-aware par:** the score at which the chasing side would have been as likely to win as to lose had play continued, from a ball-by-ball model of the batters and bowlers still to come.
 - **Coverage:** 6,546 completed matches: men's and women's leagues in 2017–20 and 2024–26, and internationals in 2024–26.
 - **Ball-by-ball data:** [Cricsheet](https://cricsheet.org).
+- **On a phone:** the match list folds to one row once a match is picked, and the rain slider sits inside the scoreboard, between the scores and the two pars.
 
 Copyright 2026 Ram Ganeshan. All rights reserved.
