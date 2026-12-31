@@ -177,8 +177,27 @@
       if (picked) fold(false);
       buildView();
       markCurrent();
-      if (picked) (narrow() ? $("finder") : $("match")).scrollIntoView({ behavior: "smooth", block: "start" });
+      if (picked) reveal();
     });
+  }
+
+  /* Bring the result to the top of the screen: the match itself, or on a phone the folded finder just above it.
+     In a frame, wait until the host page has fitted the frame to the new height. Until then this page can scroll
+     inside the frame, and the result would land a little off. If the host is slow, go anyway, and go again once
+     the frame is fitted. */
+  const toResult = () => (narrow() ? $("findertop") : $("match")).scrollIntoView({ behavior: "smooth", block: "start" });
+  const fitted = () => document.documentElement.scrollHeight <= window.innerHeight + 1;
+  let again = 0;
+  function reveal() {
+    let tries = 0;
+    const wait = () => {
+      if (!framed || fitted()) return toResult();
+      if (++tries <= 10) return setTimeout(wait, 25);
+      again = Date.now() + 3000;
+      toResult();
+    };
+    again = 0;
+    wait();
   }
 
   function buildView() {
@@ -422,7 +441,15 @@
   }
 
   let rt = null;
-  window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawCharts, 150); });
+  window.addEventListener("resize", () => {
+    clearTimeout(rt);
+    rt = setTimeout(drawCharts, 150);
+    if (again && fitted()) {   // the frame now fits: finish the scroll to the result
+      const due = Date.now() < again;
+      again = 0;
+      if (due) toResult();
+    }
+  });
   if (framed && "ResizeObserver" in window) {   // framed in another page: report the height
     new ResizeObserver(() => window.parent.postMessage(
       { twoParsHeight: Math.ceil(document.body.getBoundingClientRect().height) }, "*")).observe(document.body);

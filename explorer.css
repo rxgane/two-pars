@@ -11,7 +11,8 @@ h1 { font-size: 22px; margin: 4px 0 4px; }
 .lede { color: var(--ink2); font-size: 15px; margin: 0 0 14px; line-height: 1.45; }
 
 /* finder */
-.finder { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 16px; }
+.finder { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 16px; position: relative; }
+.finder-top { position: absolute; top: -8px; left: 0; width: 1px; height: 1px; pointer-events: none; }   /* where a phone scrolls to after a pick */
 .finder-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .finder input[type=search] { flex: 1 1 260px; font: inherit; font-size: 15px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
 .chips { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
@@ -105,7 +106,6 @@ svg text { font-family: inherit; }
   .wrap { padding: 14px 12px 16px; padding: 14px clamp(8px, 3vw, 12px) 16px; }
   .framed .wrap { padding-left: 2px; padding-right: 2px; }
 
-  .finder { scroll-margin-top: 6px; }
   .finder.picked { padding: 8px; margin-bottom: 12px; }
   .finder.picked .finder-bar { display: flex; gap: 8px; }
   .finder-bar .btn { flex: 1 1 0; min-height: 40px; font-size: 14px; padding: 8px 6px; }
